@@ -1,0 +1,5 @@
+command = ["claude"]
+rw_maps = []
+ro_maps = []
+no_gpu = true
+lockdown = false
