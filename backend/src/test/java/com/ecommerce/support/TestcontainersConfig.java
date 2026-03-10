@@ -1,0 +1,34 @@
+package com.ecommerce.support;
+
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Bean;
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.PostgreSQLContainer;
+
+/**
+ * Configuração de Testcontainers compartilhada entre os testes de integração.
+ *
+ * PostgreSQL → @ServiceConnection resolve datasource automaticamente.
+ * Redis      → @ServiceConnection resolve spring.data.redis automaticamente
+ *              desde que a imagem comece com "redis".
+ *
+ * Uso: @Import(TestcontainersConfig.class) na classe de teste.
+ */
+@TestConfiguration(proxyBeanMethods = false)
+public class TestcontainersConfig {
+
+    @Bean
+    @ServiceConnection
+    PostgreSQLContainer<?> postgresContainer() {
+        return new PostgreSQLContainer<>("postgres:16-alpine");
+    }
+
+    @Bean
+    @ServiceConnection(name = "redis")
+    @SuppressWarnings("resource")
+    GenericContainer<?> redisContainer() {
+        return new GenericContainer<>("redis:7-alpine")
+            .withExposedPorts(6379);
+    }
+}

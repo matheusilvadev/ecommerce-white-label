@@ -1,0 +1,27 @@
+spring:
+  flyway:
+    enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        format_sql: true
+
+# ── JWT (chaves RSA geradas em TestJwtConfig para testes) ────────
+jwt:
+  private-key: REPLACED_BY_TEST_CONFIG
+  public-key: REPLACED_BY_TEST_CONFIG
+  access-token-expiration: 900
+  refresh-token-expiration: 604800
+
+# ── Rate Limiting — valor alto para não interferir nos outros testes ──
+auth:
+  rate-limit:
+    capacity: 100
+    refill-duration-seconds: 60
+
+logging:
+  level:
+    com.ecommerce: DEBUG
+    org.springframework.security: DEBUG
