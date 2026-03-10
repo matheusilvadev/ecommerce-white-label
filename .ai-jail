@@ -3,7 +3,7 @@
 # Edit freely. Regenerate with: ai-jail --clean --init
 
 command = ["claude"]
-rw_maps = []
+rw_maps = ["/var/run/docker.sock"]
 ro_maps = []
 no_gpu = true
 lockdown = false

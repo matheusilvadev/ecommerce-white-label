@@ -7,6 +7,9 @@ spring:
     properties:
       hibernate:
         format_sql: true
+  data:
+    redis:
+      url:   # limpa o placeholder ${REDIS_URL}; @ServiceConnection fornece host+porta reais
 
 # ── JWT (chaves RSA geradas em TestJwtConfig para testes) ────────
 jwt:
