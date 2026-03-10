@@ -2,6 +2,8 @@ package com.ecommerce.catalog.domain;
 
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
+
 import static org.assertj.core.api.Assertions.*;
 
 /**
@@ -90,5 +92,74 @@ class CategoryTest {
         Category c2 = Category.create("Categoria B");
 
         assertThat(c1.getId()).isNotEqualTo(c2.getId());
+    }
+
+    // ── active / deactivate ───────────────────────────────────────────────────
+
+    @Test
+    void shouldBeActiveByDefault() {
+        Category category = Category.create("Eletrônicos");
+
+        assertThat(category.isActive()).isTrue();
+    }
+
+    @Test
+    void shouldDeactivateCategory() {
+        Category category = Category.create("Eletrônicos");
+
+        category.deactivate();
+
+        assertThat(category.isActive()).isFalse();
+    }
+
+    @Test
+    void shouldActivateAfterDeactivation() {
+        Category category = Category.create("Eletrônicos");
+        category.deactivate();
+
+        category.activate();
+
+        assertThat(category.isActive()).isTrue();
+    }
+
+    // ── rename ────────────────────────────────────────────────────────────────
+
+    @Test
+    void shouldRenameCategory() {
+        Category category = Category.create("Eletrônicos");
+
+        category.rename("Computadores");
+
+        assertThat(category.getName()).isEqualTo("Computadores");
+        assertThat(category.getSlug()).isEqualTo("computadores");
+    }
+
+    @Test
+    void renameShouldUpdateUpdatedAt() throws InterruptedException {
+        Category category = Category.create("Eletrônicos");
+        Instant before = category.getUpdatedAt();
+        Thread.sleep(2);
+
+        category.rename("Computadores");
+
+        assertThat(category.getUpdatedAt()).isAfter(before);
+    }
+
+    @Test
+    void shouldThrowWhenRenamingToNull() {
+        Category category = Category.create("Eletrônicos");
+
+        assertThatThrownBy(() -> category.rename(null))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("nome");
+    }
+
+    @Test
+    void shouldThrowWhenRenamingToBlank() {
+        Category category = Category.create("Eletrônicos");
+
+        assertThatThrownBy(() -> category.rename("   "))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("nome");
     }
 }
