@@ -111,4 +111,82 @@ class UserTest {
 
         assertThat(user.getUpdatedAt()).isAfterOrEqualTo(createdAt);
     }
+
+    // ── verificação de e-mail ─────────────────────────────────────────────────
+
+    @Test
+    void emailVerifiedShouldBeFalseOnCreation() {
+        User user = User.createFromRegistration(UUID.randomUUID(), "user@test.com");
+        assertThat(user.isEmailVerified()).isFalse();
+    }
+
+    @Test
+    void emailVerificationTokenShouldBeNullOnCreation() {
+        User user = User.createFromRegistration(UUID.randomUUID(), "user@test.com");
+        assertThat(user.getEmailVerificationToken()).isNull();
+    }
+
+    @Test
+    void assignVerificationTokenShouldSetNonBlankToken() {
+        User user = User.createFromRegistration(UUID.randomUUID(), "user@test.com");
+        user.assignVerificationToken();
+        assertThat(user.getEmailVerificationToken()).isNotBlank();
+    }
+
+    @Test
+    void eachAssignVerificationTokenCallShouldProduceDifferentToken() {
+        User userA = User.createFromRegistration(UUID.randomUUID(), "a@test.com");
+        User userB = User.createFromRegistration(UUID.randomUUID(), "b@test.com");
+        userA.assignVerificationToken();
+        userB.assignVerificationToken();
+        assertThat(userA.getEmailVerificationToken())
+            .isNotEqualTo(userB.getEmailVerificationToken());
+    }
+
+    @Test
+    void verifyEmailShouldSetEmailVerifiedTrue() {
+        User user = User.createFromRegistration(UUID.randomUUID(), "user@test.com");
+        user.assignVerificationToken();
+        user.verifyEmail();
+        assertThat(user.isEmailVerified()).isTrue();
+    }
+
+    @Test
+    void verifyEmailShouldClearToken() {
+        User user = User.createFromRegistration(UUID.randomUUID(), "user@test.com");
+        user.assignVerificationToken();
+        user.verifyEmail();
+        assertThat(user.getEmailVerificationToken()).isNull();
+    }
+
+    @Test
+    void verifyEmailShouldThrowWhenAlreadyVerified() {
+        User user = User.createFromRegistration(UUID.randomUUID(), "user@test.com");
+        user.assignVerificationToken();
+        user.verifyEmail();
+
+        assertThatThrownBy(user::verifyEmail)
+            .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void reconstituteShouldPreserveEmailVerifiedTrue() {
+        UUID id = UUID.randomUUID();
+        Instant now = Instant.now();
+        User user = User.reconstitute(id, "user@test.com", "João", null,
+            true, null, now, now);
+        assertThat(user.isEmailVerified()).isTrue();
+        assertThat(user.getEmailVerificationToken()).isNull();
+    }
+
+    @Test
+    void reconstituteShouldPreserveEmailVerifiedFalseWithToken() {
+        UUID id = UUID.randomUUID();
+        Instant now = Instant.now();
+        String token = UUID.randomUUID().toString();
+        User user = User.reconstitute(id, "user@test.com", null, null,
+            false, token, now, now);
+        assertThat(user.isEmailVerified()).isFalse();
+        assertThat(user.getEmailVerificationToken()).isEqualTo(token);
+    }
 }

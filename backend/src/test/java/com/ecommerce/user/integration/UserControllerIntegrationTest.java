@@ -1,5 +1,6 @@
 package com.ecommerce.user.integration;
 
+import com.ecommerce.support.EmailTokenCapture;
 import com.ecommerce.support.NoopStorageConfig;
 import com.ecommerce.support.TestJwtConfig;
 import com.ecommerce.support.TestcontainersConfig;
@@ -26,11 +27,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import({TestcontainersConfig.class, NoopStorageConfig.class})
+@Import({TestcontainersConfig.class, NoopStorageConfig.class, EmailTokenCapture.class})
 class UserControllerIntegrationTest {
 
-    @Autowired MockMvc mockMvc;
-    @Autowired ObjectMapper objectMapper;
+    @Autowired MockMvc            mockMvc;
+    @Autowired ObjectMapper       objectMapper;
+    @Autowired EmailTokenCapture  tokenCapture;
 
     @DynamicPropertySource
     static void jwtProperties(DynamicPropertyRegistry registry) {
@@ -157,5 +159,114 @@ class UserControllerIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.data.email").value("userb@test.com"))
             .andExpect(jsonPath("$.data.name").doesNotExist());
+    }
+
+    // ── emailVerified no perfil ───────────────────────────────────────────────
+
+    @Test
+    void getMeShouldIncludeEmailVerifiedFalseForNewUser() throws Exception {
+        String token = registerAndGetToken("ev-get@test.com");
+
+        mockMvc.perform(get("/users/me")
+                .header("Authorization", "Bearer " + token))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.emailVerified").value(false));
+    }
+
+    @Test
+    void getMeShouldShowEmailVerifiedTrueAfterVerification() throws Exception {
+        String email = "ev-after@test.com";
+        String token = registerAndGetToken(email);
+        String verToken = tokenCapture.getTokenForEmail(email);
+
+        mockMvc.perform(get("/users/verify-email").param("token", verToken))
+            .andExpect(status().isOk());
+
+        mockMvc.perform(get("/users/me")
+                .header("Authorization", "Bearer " + token))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.emailVerified").value(true));
+    }
+
+    // ── GET /users/verify-email ───────────────────────────────────────────────
+
+    @Test
+    void verifyEmailShouldReturn200WithValidToken() throws Exception {
+        String email = "ev-valid@test.com";
+        registerAndGetToken(email);
+        String verToken = tokenCapture.getTokenForEmail(email);
+
+        mockMvc.perform(get("/users/verify-email").param("token", verToken))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    void verifyEmailShouldBeAccessibleWithoutJwt() throws Exception {
+        String email = "ev-noauth@test.com";
+        registerAndGetToken(email);
+        String verToken = tokenCapture.getTokenForEmail(email);
+
+        // sem Authorization header
+        mockMvc.perform(get("/users/verify-email").param("token", verToken))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    void verifyEmailShouldReturn404WithInvalidToken() throws Exception {
+        mockMvc.perform(get("/users/verify-email")
+                .param("token", "token-que-nao-existe"))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void verifyEmailShouldReturn400WhenTokenParamIsMissing() throws Exception {
+        mockMvc.perform(get("/users/verify-email"))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void verifyEmailShouldReturn404WhenTokenAlreadyUsed() throws Exception {
+        String email = "ev-reuse@test.com";
+        registerAndGetToken(email);
+        String verToken = tokenCapture.getTokenForEmail(email);
+
+        // primeira verificação
+        mockMvc.perform(get("/users/verify-email").param("token", verToken))
+            .andExpect(status().isOk());
+
+        // token foi apagado — segunda chamada retorna 404
+        mockMvc.perform(get("/users/verify-email").param("token", verToken))
+            .andExpect(status().isNotFound());
+    }
+
+    // ── POST /users/me/resend-verification ────────────────────────────────────
+
+    @Test
+    void resendVerificationShouldReturn200ForUnverifiedUser() throws Exception {
+        String token = registerAndGetToken("ev-resend@test.com");
+
+        mockMvc.perform(post("/users/me/resend-verification")
+                .header("Authorization", "Bearer " + token))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    void resendVerificationShouldReturn422WhenAlreadyVerified() throws Exception {
+        String email = "ev-resend-dup@test.com";
+        String token = registerAndGetToken(email);
+        String verToken = tokenCapture.getTokenForEmail(email);
+
+        mockMvc.perform(get("/users/verify-email").param("token", verToken))
+            .andExpect(status().isOk());
+
+        mockMvc.perform(post("/users/me/resend-verification")
+                .header("Authorization", "Bearer " + token))
+            .andExpect(status().isUnprocessableEntity());
+    }
+
+    @Test
+    void resendVerificationShouldReturn401WhenNotAuthenticated() throws Exception {
+        mockMvc.perform(post("/users/me/resend-verification"))
+            .andExpect(status().isUnauthorized());
     }
 }

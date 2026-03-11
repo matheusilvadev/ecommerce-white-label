@@ -23,4 +23,10 @@ public class UserRepositoryAdapter implements UserRepository {
     public Optional<User> findById(UUID id) {
         return jpaRepository.findById(id).map(UserJpaEntity::toDomain);
     }
+
+    @Override
+    public Optional<User> findByEmailVerificationToken(String token) {
+        return jpaRepository.findByEmailVerificationToken(token)
+            .map(UserJpaEntity::toDomain);
+    }
 }

@@ -6,10 +6,11 @@ import java.time.Instant;
 import java.util.UUID;
 
 public record UserProfileResponse(
-    UUID id,
-    String email,
-    String name,
-    String phone,
+    UUID    id,
+    String  email,
+    String  name,
+    String  phone,
+    boolean emailVerified,
     Instant createdAt,
     Instant updatedAt
 ) {
@@ -19,6 +20,7 @@ public record UserProfileResponse(
             user.getEmail(),
             user.getName(),
             user.getPhone(),
+            user.isEmailVerified(),
             user.getCreatedAt(),
             user.getUpdatedAt()
         );

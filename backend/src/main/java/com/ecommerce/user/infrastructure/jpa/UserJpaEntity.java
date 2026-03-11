@@ -27,6 +27,12 @@ class UserJpaEntity {
     @Column(length = 30)
     private String phone;
 
+    @Column(name = "email_verified", nullable = false)
+    private boolean emailVerified;
+
+    @Column(name = "email_verification_token", unique = true, length = 100)
+    private String emailVerificationToken;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -35,16 +41,19 @@ class UserJpaEntity {
 
     static UserJpaEntity fromDomain(User user) {
         var entity = new UserJpaEntity();
-        entity.id        = user.getId();
-        entity.email     = user.getEmail();
-        entity.name      = user.getName();
-        entity.phone     = user.getPhone();
-        entity.createdAt = user.getCreatedAt();
-        entity.updatedAt = user.getUpdatedAt();
+        entity.id                     = user.getId();
+        entity.email                  = user.getEmail();
+        entity.name                   = user.getName();
+        entity.phone                  = user.getPhone();
+        entity.emailVerified          = user.isEmailVerified();
+        entity.emailVerificationToken = user.getEmailVerificationToken();
+        entity.createdAt              = user.getCreatedAt();
+        entity.updatedAt              = user.getUpdatedAt();
         return entity;
     }
 
     User toDomain() {
-        return User.reconstitute(id, email, name, phone, createdAt, updatedAt);
+        return User.reconstitute(id, email, name, phone,
+            emailVerified, emailVerificationToken, createdAt, updatedAt);
     }
 }
