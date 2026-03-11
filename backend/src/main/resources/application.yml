@@ -67,6 +67,21 @@ otel:
       endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://jaeger:4318}
 
 # ── Logging ──────────────────────────────────────────────────────
+# ── Stripe ───────────────────────────────────────────────────────
+stripe:
+  secret-key: ${STRIPE_SECRET_KEY}
+  webhook-secret: ${STRIPE_WEBHOOK_SECRET}
+
+# ── Resilience4j — Circuit Breaker Stripe ────────────────────────
+resilience4j:
+  circuitbreaker:
+    instances:
+      stripe:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+
 # ── Rate Limiting (auth) ─────────────────────────────────────────
 auth:
   rate-limit:

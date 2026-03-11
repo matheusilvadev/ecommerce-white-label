@@ -24,6 +24,11 @@ auth:
     capacity: 100
     refill-duration-seconds: 60
 
+# ── Stripe (valores falsos — StripeGateway é mockado nos testes) ─
+stripe:
+  secret-key: sk_test_fake
+  webhook-secret: whsec_fake
+
 logging:
   level:
     com.ecommerce: DEBUG
