@@ -5,7 +5,7 @@ import com.ecommerce.notification.infrastructure.config.NotificationProperties;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
@@ -13,7 +13,10 @@ import org.springframework.stereotype.Component;
 import java.nio.charset.StandardCharsets;
 
 @Component
-@ConditionalOnProperty(name = "spring.mail.host")
+// Ativo somente quando spring.mail.host for não-vazio.
+// @ConditionalOnProperty considera "" como "property presente" → falso positivo;
+// @ConditionalOnExpression checa o comprimento e ignora string vazia.
+@ConditionalOnExpression("'${spring.mail.host:}'.length() > 0")
 @RequiredArgsConstructor
 public class SmtpEmailAdapter implements EmailSenderPort {
 

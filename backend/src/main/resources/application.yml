@@ -28,6 +28,21 @@ spring:
   jackson:
     default-property-inclusion: non_null
 
+  # ── E-mail (SMTP) — ativo somente quando MAIL_HOST estiver definido ──────────
+  # SmtpEmailAdapter usa @ConditionalOnExpression que ignora string vazia,
+  # portanto setar MAIL_HOST= (vazio) mantém o adapter inativo.
+  mail:
+    host:     ${MAIL_HOST:}
+    port:     ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
 # ── JWT ──────────────────────────────────────────────────────────
 jwt:
   private-key: ${JWT_PRIVATE_KEY}
