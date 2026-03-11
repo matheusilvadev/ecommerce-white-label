@@ -2,6 +2,7 @@ package com.ecommerce.order.infrastructure.jpa;
 
 import com.ecommerce.order.application.port.OrderRepository;
 import com.ecommerce.order.domain.Order;
+import com.ecommerce.order.domain.OrderStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -34,5 +35,15 @@ public class OrderRepositoryAdapter implements OrderRepository {
     @Override
     public Page<Order> findAllByUserId(UUID userId, Pageable pageable) {
         return jpaRepository.findAllByUserId(userId, pageable).map(OrderJpaEntity::toDomain);
+    }
+
+    @Override
+    public Page<Order> findAll(Pageable pageable) {
+        return jpaRepository.findAll(pageable).map(OrderJpaEntity::toDomain);
+    }
+
+    @Override
+    public Page<Order> findAllByStatus(OrderStatus status, Pageable pageable) {
+        return jpaRepository.findAllByStatus(status, pageable).map(OrderJpaEntity::toDomain);
     }
 }

@@ -10,16 +10,18 @@ public record UserProfileResponse(
     String  email,
     String  name,
     String  phone,
+    String  role,
     boolean emailVerified,
     Instant createdAt,
     Instant updatedAt
 ) {
-    public static UserProfileResponse from(User user) {
+    public static UserProfileResponse from(User user, String role) {
         return new UserProfileResponse(
             user.getId(),
             user.getEmail(),
             user.getName(),
             user.getPhone(),
+            role,
             user.isEmailVerified(),
             user.getCreatedAt(),
             user.getUpdatedAt()

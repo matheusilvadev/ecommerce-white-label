@@ -4,6 +4,7 @@ import com.ecommerce.order.application.command.PlaceOrderCommand;
 import com.ecommerce.order.application.command.UpdateOrderStatusCommand;
 import com.ecommerce.order.application.usecase.*;
 import com.ecommerce.order.domain.Order;
+import com.ecommerce.order.domain.OrderStatus;
 import com.ecommerce.order.domain.ShippingAddress;
 import com.ecommerce.order.interface_.dto.OrderResponse;
 import com.ecommerce.order.interface_.dto.PlaceOrderRequest;
@@ -31,6 +32,7 @@ public class OrderController {
     private final PlaceOrderUseCase        placeOrderUseCase;
     private final GetOrderUseCase          getOrderUseCase;
     private final ListOrdersUseCase        listOrdersUseCase;
+    private final ListAllOrdersUseCase     listAllOrdersUseCase;
     private final CancelOrderUseCase       cancelOrderUseCase;
     private final UpdateOrderStatusUseCase updateOrderStatusUseCase;
 
@@ -55,6 +57,19 @@ public class OrderController {
     ) {
         var pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
         Page<Order> orders = listOrdersUseCase.execute(userId, pageable);
+        return ResponseEntity.ok(PageResponse.from(orders.map(OrderResponse::from)));
+    }
+
+    @GetMapping("/all")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<PageResponse<OrderResponse>> listAllOrders(
+        @RequestParam(required = false)    String status,
+        @RequestParam(defaultValue = "0")  int page,
+        @RequestParam(defaultValue = "20") int size
+    ) {
+        var pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        OrderStatus orderStatus = status != null ? OrderStatus.valueOf(status) : null;
+        Page<Order> orders = listAllOrdersUseCase.execute(orderStatus, pageable);
         return ResponseEntity.ok(PageResponse.from(orders.map(OrderResponse::from)));
     }
 
