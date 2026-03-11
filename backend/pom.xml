@@ -157,6 +157,13 @@
             <optional>true</optional>
         </dependency>
 
+        <!-- ── MinIO (Storage) ──────────────────────────────── -->
+        <dependency>
+            <groupId>io.minio</groupId>
+            <artifactId>minio</artifactId>
+            <version>8.5.12</version>
+        </dependency>
+
         <!-- ── Testes ───────────────────────────────────────── -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

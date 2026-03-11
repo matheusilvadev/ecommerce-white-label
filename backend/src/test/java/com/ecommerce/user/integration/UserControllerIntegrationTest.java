@@ -1,5 +1,6 @@
 package com.ecommerce.user.integration;
 
+import com.ecommerce.support.NoopStorageConfig;
 import com.ecommerce.support.TestJwtConfig;
 import com.ecommerce.support.TestcontainersConfig;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -25,7 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(TestcontainersConfig.class)
+@Import({TestcontainersConfig.class, NoopStorageConfig.class})
 class UserControllerIntegrationTest {
 
     @Autowired MockMvc mockMvc;

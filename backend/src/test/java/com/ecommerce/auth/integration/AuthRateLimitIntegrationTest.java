@@ -2,6 +2,7 @@ package com.ecommerce.auth.integration;
 
 import com.ecommerce.auth.interface_.dto.LoginRequest;
 import com.ecommerce.auth.interface_.dto.RegisterRequest;
+import com.ecommerce.support.NoopStorageConfig;
 import com.ecommerce.support.TestJwtConfig;
 import com.ecommerce.support.TestcontainersConfig;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -29,7 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 )
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(TestcontainersConfig.class)
+@Import({TestcontainersConfig.class, NoopStorageConfig.class})
 class AuthRateLimitIntegrationTest {
 
     @Autowired MockMvc mockMvc;
