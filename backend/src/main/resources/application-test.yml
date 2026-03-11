@@ -29,6 +29,12 @@ stripe:
   secret-key: sk_test_fake
   webhook-secret: whsec_fake
 
+# ── Notification (sem spring.mail.host → SmtpEmailAdapter não é criado) ──
+notification:
+  base-url: http://localhost:3000
+  from-email: noreply@test.com
+  from-name: Test Store
+
 logging:
   level:
     com.ecommerce: DEBUG

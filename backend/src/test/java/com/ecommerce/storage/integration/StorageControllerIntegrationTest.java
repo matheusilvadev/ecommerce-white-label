@@ -2,6 +2,7 @@ package com.ecommerce.storage.integration;
 
 import com.ecommerce.support.TestJwtConfig;
 import com.ecommerce.support.TestcontainersConfig;
+import com.ecommerce.support.NoopEmailConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -34,7 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 )
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(TestcontainersConfig.class)
+@Import({TestcontainersConfig.class, NoopEmailConfig.class})
 @Testcontainers
 class StorageControllerIntegrationTest {
 

@@ -3,6 +3,7 @@ package com.ecommerce.auth.integration;
 import com.ecommerce.auth.interface_.dto.LoginRequest;
 import com.ecommerce.auth.interface_.dto.RegisterRequest;
 import com.ecommerce.support.NoopStorageConfig;
+import com.ecommerce.support.NoopEmailConfig;
 import com.ecommerce.support.TestJwtConfig;
 import com.ecommerce.support.TestcontainersConfig;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -27,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import({TestcontainersConfig.class, NoopStorageConfig.class})
+@Import({TestcontainersConfig.class, NoopStorageConfig.class, NoopEmailConfig.class})
 class AuthControllerIntegrationTest {
 
     @Autowired MockMvc mockMvc;

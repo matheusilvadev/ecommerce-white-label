@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Pedido recebido</title>
+</head>
+<body style="font-family: Arial, sans-serif; color: #333; max-width: 600px; margin: 0 auto; padding: 24px;">
+    <h2>Seu pedido foi recebido!</h2>
+    <p>Recebemos seu pedido e ele já está sendo processado.</p>
+    <p><strong>Número do pedido:</strong> <span th:text="${orderId}"></span></p>
+    <p>Você receberá uma notificação assim que o pagamento for confirmado.</p>
+    <p style="color: #888; font-size: 13px;">Obrigado por comprar conosco!</p>
+</body>
+</html>

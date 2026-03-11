@@ -164,6 +164,25 @@
             <version>8.5.12</version>
         </dependency>
 
+        <!-- ── Notification: JavaMail (SMTP) ────────────────────────── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
+        <!-- ── Notification: Thymeleaf (templates de e-mail) ─────────── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
+
+        <!-- ── Notification: OpenPDF (geração de recibos em PDF) ─────── -->
+        <dependency>
+            <groupId>com.github.librepdf</groupId>
+            <artifactId>openpdf</artifactId>
+            <version>1.4.2</version>
+        </dependency>
+
         <!-- ── Testes ───────────────────────────────────────── -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

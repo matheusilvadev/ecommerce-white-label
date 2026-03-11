@@ -6,6 +6,7 @@ import com.ecommerce.payment.application.port.StripeGateway;
 import com.ecommerce.shared.exception.BusinessException;
 import org.springframework.http.HttpStatus;
 import com.ecommerce.support.NoopStorageConfig;
+import com.ecommerce.support.NoopEmailConfig;
 import com.ecommerce.support.TestJwtConfig;
 import com.ecommerce.support.TestcontainersConfig;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -35,7 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import({TestcontainersConfig.class, NoopStorageConfig.class})
+@Import({TestcontainersConfig.class, NoopStorageConfig.class, NoopEmailConfig.class})
 class WebhookControllerIntegrationTest {
 
     @Autowired MockMvc      mockMvc;

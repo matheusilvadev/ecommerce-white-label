@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Problema com o pagamento</title>
+</head>
+<body style="font-family: Arial, sans-serif; color: #333; max-width: 600px; margin: 0 auto; padding: 24px;">
+    <h2>Houve um problema com seu pagamento</h2>
+    <p>Não conseguimos processar o pagamento do seu pedido.</p>
+    <p><strong>Número do pedido:</strong> <span th:text="${orderId}"></span></p>
+    <p>Por favor, verifique os dados do seu cartão e tente novamente, ou entre em contato com seu banco.</p>
+    <p style="color: #888; font-size: 13px;">Sentimos muito pelo inconveniente.</p>
+</body>
+</html>

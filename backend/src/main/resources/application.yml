@@ -66,7 +66,12 @@ otel:
     otlp:
       endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://jaeger:4318}
 
-# ── Logging ──────────────────────────────────────────────────────
+# ── Notification ─────────────────────────────────────────────────
+notification:
+  base-url: ${NOTIFICATION_BASE_URL:http://localhost:3000}
+  from-email: ${NOTIFICATION_FROM_EMAIL:noreply@example.com}
+  from-name: ${NOTIFICATION_FROM_NAME:E-Commerce}
+
 # ── Stripe ───────────────────────────────────────────────────────
 stripe:
   secret-key: ${STRIPE_SECRET_KEY}
