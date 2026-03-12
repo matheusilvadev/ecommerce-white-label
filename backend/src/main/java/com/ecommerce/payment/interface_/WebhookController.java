@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/payments")
 @RequiredArgsConstructor
-class WebhookController {
+public class WebhookController {
 
     private final HandleWebhookUseCase handleWebhookUseCase;
 

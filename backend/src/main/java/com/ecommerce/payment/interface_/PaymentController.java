@@ -16,7 +16,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/payments")
 @RequiredArgsConstructor
-class PaymentController {
+public class PaymentController {
 
     private final CreatePaymentIntentUseCase createPaymentIntentUseCase;
     private final GetPaymentUseCase          getPaymentUseCase;

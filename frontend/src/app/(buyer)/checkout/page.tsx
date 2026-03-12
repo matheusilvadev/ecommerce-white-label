@@ -36,6 +36,7 @@ export default function CheckoutPage() {
   const [step, setStep] = useState<'address' | 'payment'>('address')
   const [orderId, setOrderId] = useState<string | null>(null)
   const [clientSecret, setClientSecret] = useState<string | null>(null)
+  const [orderError, setOrderError] = useState('')
   const [cardError, setCardError] = useState('')
   const [paying, setPaying] = useState(false)
   const cardRef = useRef<HTMLDivElement>(null)
@@ -50,13 +51,25 @@ export default function CheckoutPage() {
   })
 
   async function onAddressSubmit(data: FormData) {
-    const { data: orderData } = await api.post('/orders', { shippingAddress: data })
-    const id = orderData.data.id
-    setOrderId(id)
+    setOrderError('')
+    try {
+      const { data: orderData } = await api.post('/orders', { shippingAddress: data })
+      const id = orderData.data.id
+      setOrderId(id)
 
-    const { data: paymentData } = await api.post('/payments', { orderId: id })
-    setClientSecret(paymentData.data.clientSecret)
-    setStep('payment')
+      const { data: paymentData } = await api.post(`/payments/orders/${id}`)
+      setClientSecret(paymentData.data.clientSecret)
+      setStep('payment')
+    } catch (err: any) {
+      const code    = err.response?.data?.code
+      const message = err.response?.data?.message
+      if (code === 'CART_EMPTY') {
+        cart && clearCart.mutate()          // invalida o cache e força re-fetch
+        setOrderError('Seu carrinho está vazio. Adicione produtos antes de finalizar a compra.')
+      } else {
+        setOrderError(message ?? 'Erro ao criar pedido. Tente novamente.')
+      }
+    }
   }
 
   useEffect(() => {
@@ -117,6 +130,9 @@ export default function CheckoutPage() {
               <Input id="state" label="Estado" error={errors.state?.message} {...register('state')} />
               <Input id="zipCode" label="CEP" placeholder="00000-000" error={errors.zipCode?.message} {...register('zipCode')} />
             </div>
+            {orderError && (
+              <p className="text-sm text-red-600">{orderError}</p>
+            )}
             <Button type="submit" size="lg" loading={isSubmitting} className="mt-2">
               Continuar para pagamento
             </Button>
