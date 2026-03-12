@@ -1,7 +1,16 @@
 {
   "permissions": {
     "allow": [
-      "Bash(mvn test:*)"
+      "Bash(mvn test:*)",
+      "Bash(grep -A 15 \"@GetMapping$\\\\|@GetMapping\\(\\)\" /home/matheusdev/projects/ecommerce-white-label/backend/src/main/java/com/ecommerce/catalog/interface_/ProductController.java | head -40)",
+      "Bash(git commit:*)",
+      "Bash(cd /home/matheusdev/projects/ecommerce-white-label/frontend && npm install 2>&1)",
+      "Bash(cd /home/matheusdev/projects/ecommerce-white-label && docker compose -f docker-compose.dev.yml config --quiet && echo \"YAML válido\")",
+      "Bash(docker-compose -f /home/matheusdev/projects/ecommerce-white-label/docker-compose.dev.yml config --quiet 2>&1 | head -5 || python3 -c \"import yaml; yaml.safe_load\\(open\\('/home/matheusdev/projects/ecommerce-white-label/docker-compose.dev.yml'\\)\\)\" && echo \"YAML válido\")",
+      "Bash(grep -n \"currency\\\\|VARCHAR\\\\|CHAR\\\\|TEXT\" /home/matheusdev/projects/ecommerce-white-label/backend/src/main/resources/db/migration/*.sql | grep -i \"currency\")",
+      "Bash(grep -n \"CHAR\\\\b\" /home/matheusdev/projects/ecommerce-white-label/backend/src/main/resources/db/migration/*.sql)",
+      "Bash(find /home/matheusdev/projects/ecommerce-white-label/backend -name \"SmtpEmailAdapter.java\" | xargs cat)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" -X POST http://localhost:9090/-/reload)"
     ]
   }
 }

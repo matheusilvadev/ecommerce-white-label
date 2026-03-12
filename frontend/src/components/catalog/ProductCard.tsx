@@ -1,43 +1,76 @@
 import Link from 'next/link'
-import { ShoppingCart } from 'lucide-react'
+import { Package, ShoppingCart } from 'lucide-react'
 import type { Product } from '@/types/api'
 import { formatCurrency } from '@/lib/utils'
 
 interface Props {
-  product: Product
+  product:      Product
   onAddToCart?: (productId: string) => void
 }
 
 export default function ProductCard({ product, onAddToCart }: Props) {
-  return (
-    <div className="group flex flex-col overflow-hidden rounded-xl border bg-white shadow-sm
-                    transition hover:shadow-md">
-      <div className="aspect-square bg-gray-100" />
+  const inStock = product.stockQuantity > 0
 
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <Link href={`/products/${product.id}`} className="font-semibold text-gray-800
-               line-clamp-2 hover:text-brand-600">
+  return (
+    <div className="group flex flex-col overflow-hidden rounded-xl border border-gray-100
+                    bg-white shadow-sm transition-shadow duration-200 hover:shadow-md">
+
+      {/* Imagem placeholder */}
+      <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-blue-50 to-brand-100
+                      flex items-center justify-center">
+        <Package className="h-16 w-16 text-brand-200 transition-transform duration-300 group-hover:scale-110" />
+        {!inStock && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/10">
+            <span className="rounded bg-black/60 px-2 py-1 text-xs font-medium text-white">
+              Sem estoque
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* Conteúdo */}
+      <div className="flex flex-1 flex-col p-4">
+        <Link
+          href={`/products/${product.id}`}
+          className="mb-1 text-sm font-semibold leading-snug text-[#2D3748] line-clamp-2
+                     hover:text-brand-500 transition-colors"
+        >
           {product.name}
         </Link>
 
-        <p className="text-sm text-gray-500 line-clamp-2">{product.description}</p>
+        <p className="mb-4 text-xs text-gray-400 line-clamp-1">{product.description}</p>
 
-        <div className="mt-auto flex items-center justify-between pt-2">
-          <span className="text-lg font-bold text-brand-600">
-            {formatCurrency(product.price.amount, product.price.currency)}
-          </span>
+        <div className="mt-auto space-y-3">
+          {/* Preço */}
+          <div>
+            <p className="text-xl font-bold text-brand-500">
+              {formatCurrency(product.price.amount, product.price.currency)}
+            </p>
+            <p className="text-xs text-gray-400">
+              {inStock
+                ? `${product.stockQuantity} disponível${product.stockQuantity !== 1 ? 'is' : ''}`
+                : 'Indisponível'}
+            </p>
+          </div>
 
-          {onAddToCart && product.stockQuantity > 0 ? (
+          {/* Botão */}
+          {onAddToCart && inStock ? (
             <button
               onClick={() => onAddToCart(product.id)}
-              className="flex items-center gap-1 rounded-lg bg-brand-600 px-3 py-1.5
-                         text-sm text-white hover:bg-brand-700"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-500
+                         py-2 text-sm font-medium text-white transition-colors hover:bg-brand-600"
             >
               <ShoppingCart className="h-4 w-4" />
-              Adicionar
+              Adicionar ao carrinho
             </button>
           ) : (
-            <span className="text-xs text-red-500">Sem estoque</span>
+            <button
+              disabled
+              className="w-full cursor-not-allowed rounded-lg bg-gray-100 py-2
+                         text-sm font-medium text-gray-400"
+            >
+              Indisponível
+            </button>
           )}
         </div>
       </div>

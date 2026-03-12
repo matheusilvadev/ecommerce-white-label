@@ -60,7 +60,10 @@ api.interceptors.response.use(
     } catch (err) {
       processQueue(err, null)
       clearAccessToken()
-      if (typeof window !== 'undefined') {
+      // Só redireciona se a requisição original tinha um token (sessão expirada).
+      // Requisições anônimas (sem Authorization) não devem forçar login.
+      const hadSession = !!(original.headers?.Authorization)
+      if (hadSession && typeof window !== 'undefined' && !window.location.pathname.startsWith('/auth')) {
         window.location.href = '/auth/login'
       }
       return Promise.reject(err)

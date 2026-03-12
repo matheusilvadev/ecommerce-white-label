@@ -16,6 +16,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
+import java.util.List;
+
 import java.util.UUID;
 
 @RestController
@@ -30,10 +33,13 @@ public class CartController {
     private final ClearCartUseCase          clearCartUseCase;
 
     @GetMapping
-    @PreAuthorize("hasRole('BUYER')")
     public ResponseEntity<ApiResponse<CartResponse>> getCart(
         @AuthenticationPrincipal UUID userId
     ) {
+        if (userId == null) {
+            return ResponseEntity.ok(ApiResponse.success(
+                new CartResponse(null, List.of(), BigDecimal.ZERO)));
+        }
         Cart cart = getCartUseCase.execute(userId);
         return ResponseEntity.ok(ApiResponse.success(CartResponse.from(cart)));
     }
