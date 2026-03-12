@@ -1,0 +1,27 @@
+global:
+  scrape_interval:     15s   # frequência de coleta
+  evaluation_interval: 15s   # frequência de avaliação de regras
+
+# ── Regras de alerta (opcional — aponte para arquivos em /etc/prometheus/rules/) ──
+# rule_files:
+#   - "rules/*.yml"
+
+scrape_configs:
+
+  # ── Spring Boot Actuator / Micrometer Prometheus ──────────────────────────────
+  # O backend roda fora do Docker em dev → host.docker.internal resolve o host.
+  # Em produção, substitua pelo nome do serviço Docker (ex.: backend:8080).
+  - job_name: backend
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - 172.26.10.145:8080
+        labels:
+          app: ecommerce-backend
+          env: dev
+
+  # ── Prometheus auto-monitoramento ────────────────────────────────────────────
+  - job_name: prometheus
+    static_configs:
+      - targets:
+          - localhost:9090
