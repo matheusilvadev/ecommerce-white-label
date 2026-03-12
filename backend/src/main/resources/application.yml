@@ -39,9 +39,11 @@ spring:
     properties:
       mail:
         smtp:
-          auth: true
+          # Sobrescritos automaticamente por SmtpMailConfig quando
+          # MAIL_HOST=localhost ou MAIL_USERNAME estiver vazio.
+          auth: ${MAIL_SMTP_AUTH:true}
           starttls:
-            enable: true
+            enable: ${MAIL_SMTP_STARTTLS:true}
 
 # ── JWT ──────────────────────────────────────────────────────────
 jwt:
