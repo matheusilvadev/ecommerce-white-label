@@ -52,7 +52,7 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/auth/**", "/actuator/health", "/actuator/info").permitAll()
+                .requestMatchers("/auth/**", "/actuator/health", "/actuator/info", "/actuator/prometheus").permitAll()
                 .requestMatchers(HttpMethod.GET, "/users/verify-email").permitAll()
                 .requestMatchers(HttpMethod.POST, "/payments/webhook").permitAll()
                 .requestMatchers(HttpMethod.GET, "/categories", "/categories/**",
